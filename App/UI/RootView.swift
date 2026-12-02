@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct HandtoneApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var purchases = PurchaseStore()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .environmentObject(purchases)
         }
     }
 }
@@ -15,28 +17,49 @@ struct HandtoneApp: App {
 /// The whole app: one camera surface with Play and Learn layered on top of it.
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var purchases: PurchaseStore
     @Environment(\.scenePhase) private var scenePhase
+
+    /// The instrument plays only after onboarding and with an active subscription.
+    private var instrumentLocked: Bool {
+        !(model.onboardingDone && purchases.isUnlocked)
+    }
 
     var body: some View {
         ZStack {
             Theme.cream.ignoresSafeArea()
-            switch model.cameraAccess {
-            case .authorized:
-                experience
-            case .unknown:
-                PermissionView(denied: false)
-            case .denied:
-                PermissionView(denied: true)
+            if !model.onboardingDone {
+                OnboardingView()
+                    .transition(.opacity)
+            } else if !purchases.isUnlocked {
+                PaywallView()
+                    .transition(.opacity)
+            } else {
+                switch model.cameraAccess {
+                case .authorized:
+                    experience
+                case .unknown:
+                    PermissionView(denied: false)
+                case .denied:
+                    PermissionView(denied: true)
+                }
             }
         }
+        .animation(.easeInOut(duration: 0.35), value: model.onboardingDone)
+        .animation(.easeInOut(duration: 0.35), value: purchases.isUnlocked)
         .preferredColorScheme(.light)
         .tint(Theme.ink)
         .onAppear {
+            model.setInstrumentLocked(instrumentLocked)
             if scenePhase == .active { model.activate() }
+        }
+        .onChange(of: instrumentLocked) { _, locked in
+            model.setInstrumentLocked(locked)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.activate()
+                Task { await purchases.refreshEntitlements() }
             } else if phase == .background {
                 model.deactivate()
             }

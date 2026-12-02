@@ -28,3 +28,6 @@ The developer works on Windows with no Mac. You cannot run the app; only GitHub 
 - Never ask for or store Apple ID credentials or signing keys in the repository.
 - Songs must be public domain, original, or licensed. Do not copy assets, code or text from gesturesynth.com, Snapchat or TikTok.
 - When reporting status, separate: verified by CI, verified on device by the developer, and unverified.
+- First launch runs `OnboardingView`, then a hard paywall (`PaywallView`, StoreKit 2 in `PurchaseStore`). Camera and sound stay off while locked, except the onboarding first-chord demo (`AppModel.liveDemo`).
+- Product IDs `handtone.yearly`, `handtone.weekly`, `handtone.yearly.offer` must match App Store Connect. Creators get free access through App Store offer codes.
+- `HANDTONE_TESTER` (set only in the sideload CI build) shows "Unlock for testing" on the paywall. Never set it in an App Store build.

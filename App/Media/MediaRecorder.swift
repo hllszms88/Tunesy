@@ -317,9 +317,12 @@ struct RecordingOverlay {
     /// The chord (or theremin pitch) being played, or nil when silent.
     var label: String?
     var showDots: Bool
+    /// A small "Made with Handtone" mark in the bottom-right corner.
+    var watermark: Bool = false
 
     func render(size: CGSize, time: Double) -> CGImage? {
-        guard (showDots && !hands.isEmpty) || label != nil, size.width > 0, size.height > 0 else { return nil }
+        guard (showDots && !hands.isEmpty) || label != nil || watermark,
+              size.width > 0, size.height > 0 else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = false
@@ -362,8 +365,32 @@ struct RecordingOverlay {
                 text.draw(at: CGPoint(x: band.midX - textSize.width / 2, y: band.midY - textSize.height / 2))
                 cg.restoreGState()
             }
+            if watermark {
+                RecordingOverlay.drawWatermark(in: cg, size: size, scale: scale)
+            }
         }
         return image.cgImage
+    }
+
+    /// "Made with Handtone", small and soft, so shared clips say where they came from.
+    private static func drawWatermark(in cg: CGContext, size: CGSize, scale: CGFloat) {
+        let small = UIFont.systemFont(ofSize: 11 * scale, weight: .medium)
+        let name = WaveStyle.uiFont(size: 15 * scale)
+        let text = NSMutableAttributedString(
+            string: "Made with ",
+            attributes: [.font: small, .foregroundColor: UIColor.white.withAlphaComponent(0.85)])
+        text.append(NSAttributedString(
+            string: "Handtone",
+            attributes: [.font: name, .foregroundColor: UIColor.white.withAlphaComponent(0.95)]))
+        let textSize = text.size()
+        let margin = 16 * scale
+        let origin = CGPoint(x: size.width - textSize.width - margin,
+                             y: size.height - textSize.height - margin * 1.5)
+        cg.saveGState()
+        cg.setShadow(offset: CGSize(width: 0, height: scale), blur: 6 * scale,
+                     color: UIColor.black.withAlphaComponent(0.4).cgColor)
+        text.draw(at: origin)
+        cg.restoreGState()
     }
 }
 

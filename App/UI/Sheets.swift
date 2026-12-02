@@ -1,11 +1,14 @@
 import GestureCore
+import StoreKit
 import SwiftUI
 
 /// Instrument settings: key, sound, and the optional gesture locks.
 struct SettingsSheet: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var purchases: PurchaseStore
     @Environment(\.dismiss) private var dismiss
     @State private var showHelp = false
+    @State private var showManage = false
 
     var body: some View {
         NavigationStack {
@@ -81,6 +84,7 @@ struct SettingsSheet: View {
 
                 Section {
                     Toggle("Show hand tracking", isOn: $model.settings.showSkeleton)
+                    Toggle("\u{201C}Made with Handtone\u{201D} on recordings", isOn: $model.settings.watermark)
                     Button {
                         model.settings.cameraRotation = (model.settings.cameraRotation + 90) % 360
                     } label: {
@@ -102,6 +106,19 @@ struct SettingsSheet: View {
                     Text("Display")
                 } footer: {
                     Text("If the camera picture is sideways, tap Rotate until it is upright. Soft camera gives the picture a misty, gentler look. Neither affects how well your hands are tracked.")
+                }
+
+                Section("Subscription") {
+                    Button("Manage subscription") { showManage = true }
+                    Button("Restore purchases") {
+                        Task { await purchases.restore() }
+                    }
+                    if PurchaseStore.testerUnlockAvailable && purchases.testerUnlocked {
+                        Button("Lock again (tester build)", role: .destructive) {
+                            purchases.testerUnlocked = false
+                            dismiss()
+                        }
+                    }
                 }
 
                 Section {
@@ -129,6 +146,7 @@ struct SettingsSheet: View {
         .sheet(isPresented: $showHelp) {
             HelpSheet()
         }
+        .manageSubscriptionsSheet(isPresented: $showManage)
     }
 
     private func octaveLabel(_ octave: Int) -> String {
