@@ -18,6 +18,8 @@ struct AppSettings: Codable, Equatable {
     var softCamera: Float = 0.3
     /// Extra picture rotation chosen by the user: 0, 90, 180 or 270.
     var cameraRotation: Int = 0
+    /// A small "Made with Handtone" mark in saved photos and videos.
+    var watermark: Bool = true
 
     init() {}
 
@@ -38,6 +40,7 @@ struct AppSettings: Codable, Equatable {
         showSkeleton = try c.decodeIfPresent(Bool.self, forKey: .showSkeleton) ?? d.showSkeleton
         softCamera = try c.decodeIfPresent(Float.self, forKey: .softCamera) ?? d.softCamera
         cameraRotation = try c.decodeIfPresent(Int.self, forKey: .cameraRotation) ?? d.cameraRotation
+        watermark = try c.decodeIfPresent(Bool.self, forKey: .watermark) ?? d.watermark
     }
 
     private static let storageKey = "handtone.settings.v1"
