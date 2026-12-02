@@ -17,7 +17,7 @@ The reasoning, in one paragraph: the two hard parts of this app — per-frame ha
 
 | Task | Needs macOS? | How it is covered without a Mac |
 |------|--------------|---------------------------------|
-| Writing Swift code | No | Any editor on Windows; Claude Opus writes it. |
+| Writing Swift code | No | Any editor on Windows; the coding agent writes it. |
 | Compiling for iOS with Xcode/`xcodebuild` | Yes | GitHub Actions macOS runners (free for public repositories **[verified]**). |
 | Compiling for iOS without Xcode | No | xtool builds SwiftPM-based iOS apps on Linux/WSL using an iOS SDK extracted from `Xcode.xip` **[verified]**. |
 | iOS Simulator | Yes | Not available. Irrelevant here: the Simulator has no camera, so this app needs a real device even on a Mac **[prior knowledge]**. |
@@ -40,7 +40,7 @@ Free Apple ID limits **[verified, Apple "Choosing a Membership" and Sideloadly F
 | 6 | Low-latency audio | Best available. `AVAudioEngine` + `AVAudioSourceNode` gives a real-time render callback; `AVAudioSession.setPreferredIOBufferDuration(0.005)` requests ~5 ms buffers **[verified, Apple forums/docs]**. No bridge between the gesture decision and the audio thread. |
 | 7 | Device-testing limits | No Simulator, no attached debugger, 7-day re-sign cycle, compile-install loop of ~1–2 min (xtool) or ~8–12 min (CI + Sideloadly). |
 | 8 | Cost | $0. Optional $99/year for TestFlight/App Store. |
-| 9 | Fit for Claude Opus | Strong. One language, small codebase (~2,000 lines), Apple APIs that are stable and heavily documented. Main weakness: Opus cannot run the app, so it depends on compiler output (available via xtool or `gh run view --log-failed`) and on the user's device observations. |
+| 9 | Fit for the coding agent | Strong. One language, small codebase (~2,000 lines), Apple APIs that are stable and heavily documented. Main weakness: the coding agent cannot run the app, so it depends on compiler output (available via xtool or `gh run view --log-failed`) and on the user's device observations. |
 
 ## 4. Approach B — React Native (Expo or bare)
 
@@ -54,7 +54,7 @@ Free Apple ID limits **[verified, Apple "Choosing a Membership" and Sideloadly F
 | 6 | Audio | `react-native-audio-api` (Software Mansion) implements the Web Audio API natively and is actively released (0.12.x in 2026) **[verified]**; oscillators and gain envelopes are available. It is pre-1.0 and no latency figures were found. Note decisions made on the JS thread add scheduling jitter that a native path does not have **[prior knowledge]**. |
 | 7 | Device-testing limits | Any change to native code consumes one of 15 monthly builds and a queue wait. Native crashes are diagnosed from cloud logs. |
 | 8 | Cost | **$99/year minimum** to get onto a real iPhone through EAS. (A bare RN project could use the same unsigned-IPA + Sideloadly trick as Approach A, but then loses EAS's convenience and needs CocoaPods-era build plumbing.) |
-| 9 | Fit for Claude Opus | Good for the UI, weak where it counts: three layers (TS, worklets, Swift plugin), version-coupled packages (RN, VisionCamera, worklets, audio), and the CocoaPods trunk going read-only on 2 December 2026 **[verified]** is shaking the RN iOS dependency ecosystem right now. |
+| 9 | Fit for the coding agent | Good for the UI, weak where it counts: three layers (TS, worklets, Swift plugin), version-coupled packages (RN, VisionCamera, worklets, audio), and the CocoaPods trunk going read-only on 2 December 2026 **[verified]** is shaking the RN iOS dependency ecosystem right now. |
 
 **Assessment:** your React experience helps with roughly 15% of this app (one screen and a settings sheet). The remaining 85% is native regardless.
 
@@ -70,7 +70,7 @@ Free Apple ID limits **[verified, Apple "Choosing a Membership" and Sideloadly F
 | 6 | Audio | `flutter_soloud` (SoLoud + miniaudio, real-time waveforms) and `flutter_pcm_sound` (PCM feed callback, ~100 Hz on iOS, i.e. ~10 ms granularity) exist and support iOS **[verified]**. Workable; no measured iOS latency published. |
 | 7 | Device-testing limits | Same as B without the hot-reload-from-Windows advantage (no Mac to host the debug session; wireless debugging from Windows to an iOS device is not supported **[prior knowledge]**). |
 | 8 | Cost | $0 possible (unsigned IPA + Sideloadly), $99/year for Codemagic's automatic signing/TestFlight path. |
-| 9 | Fit for Claude Opus | Fine for Dart UI; same split-brain problem as B for the native plugin. You have no Dart background, so the cross-platform layer buys nothing. |
+| 9 | Fit for the coding agent | Fine for Dart UI; same split-brain problem as B for the native plugin. You have no Dart background, so the cross-platform layer buys nothing. |
 
 **Assessment:** Flutter adds a rendering engine and a language you don't know in order to host a camera preview and four buttons.
 

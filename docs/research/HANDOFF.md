@@ -1,4 +1,4 @@
-# Handoff to Claude Opus
+# Implementation handoff
 
 You are implementing **Handtone**, an iPhone app that turns hand gestures seen by the camera into musical notes. This document tells you what is decided, what is assumed, what was verified, and how to work given the unusual constraint: **the developer has Windows 11 and an iPhone, and no Mac.**
 
@@ -121,7 +121,7 @@ Show the git short hash in the HUD. A large share of "it still doesn't work" rep
 - **M5, latency fails:** use the HUD to find the stage. If frame-to-dispatch is high: Vision cost or a hidden main-thread hop. If dispatch is fast but the slow-motion measurement is slow: camera frame rate/exposure (dim rooms lengthen exposure and can halve the frame rate — test in good light) or audio buffer size.
 - **Video shows a different interaction:** implement it as a second `InteractionMode`; keep `PinchScaleMode` if cheap. Do not restructure the pipeline.
 
-## 9. `CLAUDE.md` to place in the repository root
+## 9. `DEVELOPER-NOTES.md` to place in the repository root
 
 ```markdown
 # Handtone — agent rules
@@ -131,7 +131,7 @@ iPhone app: camera hand tracking → notes. Swift, SwiftUI, Vision, AVAudioEngin
 ## Layout
 - Sources/HandtoneCore — pure Swift (Foundation + Synchronization only). All logic and DSP. Linux-testable.
 - Sources/Handtone — iOS adapters and UI. Keep logic out.
-- docs/ — PRD, ARCHITECTURE, ROADMAP, TESTING, OPUS-HANDOFF. ROADMAP defines the current milestone.
+- docs/ — PRD, ARCHITECTURE, ROADMAP, TESTING, HANDOFF. ROADMAP defines the current milestone.
 
 ## Commands
 - Core tests (WSL):      swift test

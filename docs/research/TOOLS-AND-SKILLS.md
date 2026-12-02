@@ -11,7 +11,7 @@ Only items that earn their place are recommended. Each entry says what it is, wh
 | Build tools | xtool, WSL2, usbipd-win, Swift toolchain (in WSL), XcodeGen, GitHub Actions, GitHub CLI | Fastlane, CocoaPods, EAS, Codemagic |
 | Install tools | xtool, Sideloadly | AltStore (equivalent; one is enough) |
 | MCP servers | sosumi (Apple docs) | XcodeBuildMCP, Apple `mcpbridge`, iOS Simulator MCPs — all require macOS |
-| Claude skills | SwiftUI Pro, Swift Concurrency skill, xtool plugin | Generic "iOS expert" prompt packs |
+| Agent skills | SwiftUI Pro, Swift Concurrency skill, xtool plugin | Generic "iOS expert" prompt packs |
 
 ## 2. Apple frameworks (ship with iOS; nothing to install)
 
@@ -29,7 +29,7 @@ Only items that earn their place are recommended. Each entry says what it is, wh
 
 - **What:** open-source "cross-platform Xcode replacement": builds a SwiftPM package into an iOS app, signs it, installs it on a connected iPhone. CLI subcommands include `setup`, `auth`, `sdk`, `new`, `dev`, `devices`, `install`.
 - **Repository:** https://github.com/xtool-org/xtool · docs https://xtool.sh
-- **Why:** the only way to compile iOS Swift on your own machine. It gives Claude Opus compiler errors in seconds instead of a CI round trip, and installs to the phone over USB.
+- **Why:** the only way to compile iOS Swift on your own machine. It gives the coding agent compiler errors in seconds instead of a CI round trip, and installs to the phone over USB.
 - **Windows:** via **WSL2** (Linux). Not native Windows.
 - **Maintenance:** very active — v1.24.0 on 26 Oct 2026; recent releases track Swift 6.4 and Xcode 27 (verified from the releases page).
 - **Apple account:** free Apple ID works using password login, which the docs describe as using private Apple APIs; the docs themselves suggest a throwaway Apple ID for caution. Paid accounts can use an App Store Connect API key instead. (Verified.)
@@ -60,7 +60,7 @@ Only items that earn their place are recommended. Each entry says what it is, wh
   zip -r Handtone.ipa Payload
   ```
   Upload `Handtone.ipa` with `actions/upload-artifact`.
-- **GitHub CLI (`gh`)** — works on Windows; `winget install GitHub.cli`. Lets Opus drive CI from the terminal: `gh run watch`, `gh run view --log-failed`, `gh run download -n Handtone-ipa`. https://cli.github.com
+- **GitHub CLI (`gh`)** — works on Windows; `winget install GitHub.cli`. Lets the coding agent drive CI from the terminal: `gh run watch`, `gh run view --log-failed`, `gh run download -n Handtone-ipa`. https://cli.github.com
 
 ### 3.4 Sideloadly — install tool (for CI-built IPAs)
 
@@ -82,9 +82,9 @@ Only items that earn their place are recommended. Each entry says what it is, wh
 - **What:** serves Apple Developer documentation, Human Interface Guidelines and WWDC transcripts as Markdown for LLMs. Apple's own doc pages are JavaScript-rendered and hard for agents to read.
 - **Site:** https://sosumi.ai (project by NSHipster; not an Apple product).
 - **Windows:** yes — it is a remote HTTP MCP server.
-- **Install (verified from project listings):** `claude mcp add --transport http sosumi https://sosumi.ai/mcp`
+- **Install (verified from project listings):** add `https://sosumi.ai/mcp` as a remote (HTTP) MCP server in your coding assistant
 - **Also usable without MCP:** replace `developer.apple.com` with `sosumi.ai` in any documentation URL and fetch it.
-- **Why it matters here:** Opus cannot compile-and-see on a whim; reading the exact current signature of `videoRotationAngle`, `VNHumanHandPoseObservation.JointName` or `AVAudioSourceNode` before writing avoids wasted build cycles.
+- **Why it matters here:** the coding agent cannot compile-and-see on a whim; reading the exact current signature of `videoRotationAngle`, `VNHumanHandPoseObservation.JointName` or `AVAudioSourceNode` before writing avoids wasted build cycles.
 
 ### 4.2 Not usable on Windows (listed so nobody wastes time on them)
 
@@ -94,21 +94,20 @@ Only items that earn their place are recommended. Each entry says what it is, wh
 | Apple's Xcode MCP bridge (`xcrun mcpbridge`, Xcode 26.3+) | Connects agents to a running Xcode | Requires macOS + Xcode. (Details from a secondary source.) |
 | iOS Simulator MCP servers | Drive the Simulator, take screenshots | Requires macOS; and the Simulator has no camera. |
 
-If you ever rent a cloud Mac or borrow one, XcodeBuildMCP is the first thing to add (`claude mcp add XcodeBuildMCP -- npx -y xcodebuildmcp@latest mcp`).
+If you ever rent a cloud Mac or borrow one, XcodeBuildMCP is the first thing to add (run `npx -y xcodebuildmcp@latest mcp` as an MCP server).
 
-## 5. Claude skills (agent instructions)
+## 5. Agent skills (agent instructions)
 
 Skills are instruction packs, not code that ships. Read each repository's README for the current install command — these projects update their install instructions frequently.
 
 | Skill | Repository | Use here | Install (as found; confirm in README) |
 |-------|------------|----------|----------------------------------------|
-| SwiftUI Pro (Paul Hudson) | https://github.com/twostraws/SwiftUI-Agent-Skill | Steers Opus away from deprecated SwiftUI patterns | Claude Code plugin marketplace: add `twostraws/SwiftUI-Agent-Skill`, then install the plugin |
+| SwiftUI Pro (Paul Hudson) | https://github.com/twostraws/SwiftUI-Agent-Skill | Steers the coding agent away from deprecated SwiftUI patterns | Plugin marketplace: add `twostraws/SwiftUI-Agent-Skill`, then install the plugin |
 | Swift Concurrency Expert (Antoine van der Lee) | https://github.com/AvdLee/Swift-Concurrency-Agent-Skill | The capture delegate / audio thread / main actor boundaries are where Swift 6 diagnostics bite | `npx skills add` per README, or marketplace `AvdLee/Swift-Concurrency-Agent-Skill` |
-| xtool plugin (2389 Research) | https://github.com/2389-research/claude-plugins | Teaches the agent xtool's project layout and commands | `/plugin marketplace add 2389-research/claude-plugins` then `/plugin install xtool@2389-research` (second command inferred from the marketplace's pattern) |
 
 Directory of further Swift skills: https://github.com/twostraws/Swift-Agent-Skills. Do not install more than these three; overlapping skills give conflicting advice.
 
-**Project-local instructions matter more than any skill:** the repository's `CLAUDE.md` (specified in OPUS-HANDOFF.md) carries the rules specific to this app — real-time audio constraints, the "logic lives in Core" rule, and the build commands.
+**Project-local instructions matter more than any skill:** the repository's `DEVELOPER-NOTES.md` (specified in HANDOFF.md) carries the rules specific to this app — real-time audio constraints, the "logic lives in Core" rule, and the build commands.
 
 ## 6. Libraries considered and deferred
 

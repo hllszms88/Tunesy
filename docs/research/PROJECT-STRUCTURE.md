@@ -4,7 +4,7 @@ One repository, one Swift package, two targets, two thin build descriptions (xto
 
 ```
 handtone/
-├── CLAUDE.md                         Agent rules for this repo (content in OPUS-HANDOFF.md §9)
+├── DEVELOPER-NOTES.md                         Agent rules for this repo (content in HANDOFF.md §9)
 ├── README.md                         Build/install instructions for humans
 ├── Package.swift                     SwiftPM manifest: HandtoneCore (library), Handtone (app library), tests
 ├── xtool.yml                         xtool app config: bundle ID, product, Info.plist path, icon
@@ -106,7 +106,7 @@ let package = Package(
     targets: [
         .target(name: "HandtoneCore"),
         .target(name: "Handtone", dependencies: ["HandtoneCore"],
-                swiftSettings: [.swiftLanguageMode(.v5)]),   // see OPUS-HANDOFF §5
+                swiftSettings: [.swiftLanguageMode(.v5)]),   // see HANDOFF §5
         .testTarget(name: "HandtoneCoreTests", dependencies: ["HandtoneCore"],
                     resources: [.copy("Fixtures")]),
     ]

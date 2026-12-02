@@ -24,7 +24,7 @@ M4 does not depend on M2/M3 and can be developed in parallel with them or while 
 ## M0 — Toolchain: an empty app on the iPhone
 
 - **Objective:** a SwiftUI "Hello" screen, built without a Mac, running on the user's iPhone. Establish both build routes and pick the daily one.
-- **Files:** `Package.swift`, `xtool.yml`, `project.yml`, `App/Info.plist`, `Sources/Handtone/HandtoneApp.swift`, `Sources/HandtoneCore/Placeholder.swift`, one trivial test, `.github/workflows/core-tests.yml`, `.github/workflows/ios-build.yml`, `.gitignore`, `README.md`, `CLAUDE.md`.
+- **Files:** `Package.swift`, `xtool.yml`, `project.yml`, `App/Info.plist`, `Sources/Handtone/HandtoneApp.swift`, `Sources/HandtoneCore/Placeholder.swift`, one trivial test, `.github/workflows/core-tests.yml`, `.github/workflows/ios-build.yml`, `.gitignore`, `README.md`, `DEVELOPER-NOTES.md`.
 - **Implementation:**
   1. Create the GitHub repository (public keeps macOS minutes free) and push the skeleton.
   2. **Route B first (lowest setup risk):** `ios-build.yml` on `macos-26`: checkout → select Xcode → `brew install xcodegen` → `xcodegen generate` → unsigned `xcodebuild` → package `Payload/` into `Handtone.ipa` → upload artifact. User downloads it (`gh run download`) and installs with Sideloadly.

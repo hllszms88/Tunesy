@@ -1,4 +1,4 @@
-# Handtone — notes for the coding agent
+# Handtone — developer notes
 
 Native iPhone app: camera hand tracking → chords and theremin (Play) and song lessons (Learn). Swift, SwiftUI, AVFoundation, Vision, AVAudioEngine. No third-party dependencies. No network.
 

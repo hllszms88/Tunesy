@@ -47,7 +47,7 @@ Every push to `main` starts the workflow in `.github/workflows/build.yml`. It ha
 
 Results appear under the repository's **Actions** tab.
 
-- If the build fails, open the run: the **Summary** page lists the compiler errors, and the full log is attached as the `xcodebuild-log` artifact. Give those errors to Claude to fix, push again.
+- If the build fails, open the run: the **Summary** page lists the compiler errors, and the full log is attached as the `xcodebuild-log` artifact. Fix them and push again.
 - If it succeeds, download the `Handtone-ipa` artifact (a zip containing `Handtone-unsigned.ipa`).
 
 With the GitHub CLI:
@@ -101,9 +101,9 @@ Before submitting, also review the app's similarity to the product that inspired
 
 `xtool` (https://github.com/xtool-org/xtool) can compile and install iOS apps from Windows through WSL, which shortens the edit-build-try loop from about ten minutes to one or two. It needs a SwiftPM-shaped project and its own setup; this repository is not configured for it yet. The research notes in `docs/research/TOOLS-AND-SKILLS.md` describe the setup.
 
-## 7. Day-to-day workflow with Claude
+## 7. Day-to-day workflow
 
 1. Describe the change or paste the build errors.
-2. Claude edits the code and you push.
+2. Edit the code and push.
 3. Wait for the Actions run; on failure, paste the summary back.
 4. On success, install the new `.ipa` and try it. Report what you see using the checklist in TESTING-REPORT.md.
