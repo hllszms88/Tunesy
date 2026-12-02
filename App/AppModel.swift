@@ -34,6 +34,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var cameraAccess: CameraAccess = .unknown
     @Published private(set) var isFrontCamera = true
     @Published var message: String?
+    /// The first-launch questions and the first chord have been completed.
+    @Published private(set) var onboardingDone = UserDefaults.standard.bool(forKey: AppModel.onboardingKey)
+    /// The onboarding's live "first chord" step: camera and sound run although the app is still locked.
+    @Published var liveDemo = false {
+        didSet { if liveDemo != oldValue { updateEngines() } }
+    }
 
     let live = LiveState()
     let camera: CameraController
@@ -44,6 +50,12 @@ final class AppModel: ObservableObject {
     let songs: [Song]
 
     private var isActive = false
+    /// True while onboarding or the paywall covers the instrument. Camera and sound stay off then,
+    /// except during the live demo.
+    private var instrumentLocked = true
+    private var enginesRunning = false
+
+    private static let onboardingKey = "handtone.onboardingDone.v1"
 
     init() {
         let camera = CameraController()
@@ -94,7 +106,7 @@ final class AppModel: ObservableObject {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             cameraAccess = .authorized
-            startEngines()
+            updateEngines()
         case .notDetermined:
             cameraAccess = .unknown
         default:
@@ -110,6 +122,7 @@ final class AppModel: ObservableObject {
         syncPipeline()
         camera.stop()
         audio.stop()
+        enginesRunning = false
     }
 
     func requestCameraAccess() {
@@ -117,9 +130,7 @@ final class AppModel: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.cameraAccess = granted ? .authorized : .denied
-                if granted && self.isActive {
-                    self.startEngines()
-                }
+                self.updateEngines()
             }
         }
     }
@@ -130,11 +141,36 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func startEngines() {
-        camera.start()
-        audio.start()
-        if let problem = audio.lastError {
-            message = "Sound could not start: \(problem)"
+    /// Lock or unlock the instrument (onboarding and paywall lock it).
+    func setInstrumentLocked(_ locked: Bool) {
+        guard locked != instrumentLocked else { return }
+        instrumentLocked = locked
+        updateEngines()
+    }
+
+    func completeOnboarding(_ profile: OnboardingProfile) {
+        profile.save()
+        UserDefaults.standard.set(true, forKey: AppModel.onboardingKey)
+        liveDemo = false
+        onboardingDone = true
+    }
+
+    /// Camera and sound run only while the app is in front, the camera is allowed, and the
+    /// instrument is unlocked (or the onboarding demo is showing).
+    private func updateEngines() {
+        let wanted = isActive && cameraAccess == .authorized && (!instrumentLocked || liveDemo)
+        if wanted && !enginesRunning {
+            enginesRunning = true
+            camera.start()
+            audio.start()
+            if let problem = audio.lastError {
+                message = "Sound could not start: \(problem)"
+            }
+        } else if !wanted && enginesRunning {
+            enginesRunning = false
+            media.stopVideo()
+            camera.stop()
+            audio.stop()
         }
         syncPipeline()
     }
@@ -161,8 +197,10 @@ final class AppModel: ObservableObject {
 
     private func syncPipeline() {
         let activity: FramePipeline.Activity
-        if !isActive || cameraAccess != .authorized {
+        if !isActive || cameraAccess != .authorized || (instrumentLocked && !liveDemo) {
             activity = .idle
+        } else if liveDemo {
+            activity = .play
         } else {
             switch tab {
             case .play: activity = .play
@@ -176,6 +214,7 @@ final class AppModel: ObservableObject {
             target.voice = settings.voice
             target.masterGain = settings.outputGain
             target.showDots = settings.showSkeleton
+            target.watermark = settings.watermark
         }
     }
 

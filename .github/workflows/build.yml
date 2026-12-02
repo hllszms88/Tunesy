@@ -38,6 +38,8 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      # Sideload builds only: HANDTONE_TESTER adds "Unlock for testing" to the paywall, because a
+      # free Apple ID cannot reach App Store subscriptions. Never set it in an App Store build.
       - name: Build (unsigned)
         run: |
           set -o pipefail
@@ -51,6 +53,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) HANDTONE_TESTER' \
             build 2>&1 | tee xcodebuild.log
 
       # Makes compile errors easy to find without scrolling the whole log.
